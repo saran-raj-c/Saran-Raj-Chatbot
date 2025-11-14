@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MechEngAI - Mechanical Engineering Chatbot</title>
+    <!-- 1. Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 2. Load Marked.js to render Markdown responses -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        /* Custom scrollbar for a cleaner look */
+        #chat-window::-webkit-scrollbar {
+            width: 6px;
+        }
+        #chat-window::-webkit-scrollbar-track {
+            background: #2d3748; /* gray-800 */
+        }
+        #chat-window::-webkit-scrollbar-thumb {
+            background: #4a5568; /* gray-600 */
+            border-radius: 3px;
+        }
+        /* Style for bot messages (rendered from Markdown) */
+        .bot-message p {
+            margin-bottom: 0.75rem; /* 12px */
+        }
+        .bot-message ul, .bot-message ol {
+            margin-left: 1.25rem; /* 20px */
+            margin-bottom: 0.75rem;
+            list-style: revert;
+        }
+        .bot-message li {
+            margin-bottom: 0.25rem;
+        }
+        .bot-message code {
+            background-color: #1a202c; /* gray-900 */
+            padding: 0.1rem 0.25rem;
+            border-radius: 0.25rem;
+            font-family: monospace;
+        }
+        .bot-message pre {
+            background-color: #1a202c; /* gray-900 */
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            margin-bottom: 0.75rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white flex flex-col h-screen font-sans">
+
+    <!-- Header -->
+    <header class="bg-gray-800 shadow-md p-4">
+        <h1 class="text-2xl font-bold text-center text-blue-400">MechEngAI</h1>
+        <p class="text-center text-sm text-gray-400">Your Mechanical Engineering AI Assistant</p>
+    </header>
+
+    <!-- Chat Window -->
+    <main id="chat-window" class="flex-grow p-6 overflow-y-auto space-y-4">
+        <!-- Chat messages will be appended here -->
+        <div class="bot-message bg-gray-700 p-4 rounded-lg rounded-bl-none max-w-xl">
+            <p>Hello! I'm MechEngAI. Ask me anything about mechanical engineering. Try keywords like "thermodynamics", "fluid mechanics", "additive manufacturing", or "AI".</p>
+            <p class="text-sm text-gray-400">(Note: I am a simple demo bot and will provide pre-written information based on keywords.)</p>
+        </div>
+    </main>
+
+    <!-- Input Form -->
+    <form id="input-form" class="bg-gray-800 p-4 shadow-inner">
+        <div class="flex rounded-lg shadow">
+            <input type="text" id="message-input" class="flex-grow p-3 bg-gray-700 border-none rounded-l-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Ask about Strength of Materials, AI in robotics...">
+            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-r-lg font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                Send
+            </button>
+        </div>
+    </form>
+
+    <script>
+        // --- 1. DOM ELEMENTS ---
+        const chatWindow = document.getElementById('chat-window');
+        const inputForm = document.getElementById('input-form');
+        const messageInput = document.getElementById('message-input');
+
+        // --- 2. EVENT LISTENERS ---
+        inputForm.addEventListener('submit', handleSend);
+
+        function handleSend(e) {
+            e.preventDefault();
+            const prompt = messageInput.value.trim();
+            if (!prompt) return;
+
+            // Add user message to chat
+            addMessageToChat('user', prompt);
+            
+            // Clear input
+            messageInput.value = '';
+
+            // Get and display the bot's response
+            // We use a short delay to make it feel more "real"
+            setTimeout(() => {
+                const responseText = getSimpleBotResponse(prompt);
+                // Use marked.parse to convert Markdown to HTML
+                const htmlContent = marked.parse(responseText);
+                addMessageToChat('bot', htmlContent);
+            }, 500); // 0.5 second delay
+        }
+
+        // --- 3. CHAT FUNCTIONS ---
+
+        function addMessageToChat(role, htmlContent) {
+            const messageDiv = document.createElement('div');
+            const messageClasses = role === 'user' 
+                ? 'user-message bg-blue-600 p-4 rounded-lg rounded-br-none max-w-xl self-end'
+                : 'bot-message bg-gray-700 p-4 rounded-lg rounded-bl-none max-w-xl self-start';
+            
+            messageDiv.className = messageClasses;
+            
+            if (role === 'user') {
+                const p = document.createElement('p');
+                p.textContent = htmlContent; // User text is plain text
+                messageDiv.appendChild(p);
+            } else {
+                messageDiv.innerHTML = htmlContent; // Bot text is rendered HTML from Markdown
+            }
+
+            chatWindow.appendChild(messageDiv);
+            
+            // Scroll to bottom
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+        }
+
+        // --- 4. SIMPLE KEYWORD-BASED BOT LOGIC ---
+        // This function contains all the "knowledge" of the bot.
+        function getSimpleBotResponse(prompt) {
+            const lowerPrompt = prompt.toLowerCase();
+
+            // --- Core Topics ---
+            if (lowerPrompt.includes("thermodynamics") || lowerPrompt.includes("thermal")) {
+                return `**Thermodynamics** is a core branch of mechanical engineering. It deals with:
+* **The First Law:** Conservation of energy (energy cannot be created or destroyed).
+* **The Second Law:** Entropy (processes tend to move towards disorder).
+* **Cycles:** Such as the Otto cycle (gasoline engines) and the Rankine cycle (steam power plants).
+* **Heat Transfer:** Conduction, convection, and radiation.`;
+            }
+
+            if (lowerPrompt.includes("fluid mechanics") || lowerPrompt.includes("fluid")) {
+                return `**Fluid Mechanics** is the study of fluids (liquids and gases) and the forces on them. Key concepts include:
+* **Bernoulli's Principle:** Relates fluid speed, pressure, and potential energy.
+* **Viscosity:** A measure of a fluid's resistance to flow.
+* **Pipe Flow:** Analyzing pressure drops and flow rates in pipes.
+* **Aerodynamics:** A subset focusing on how air flows around objects like wings.`;
+            }
+
+            if (lowerPrompt.includes("strength of materials") || (lowerPrompt.includes("materials") && !lowerPrompt.includes("additive"))) {
+                return `**Strength of Materials** (also called Mechanics of Materials) studies the behavior of solid objects under stress and strain. It helps engineers design structures that are safe and reliable. Core topics are:
+* **Stress & Strain:** How materials deform under loads.
+* **Beams:** Analyzing bending and shear forces in beams.
+* **Torsion:** Studying how shafts twist under load.
+* **Material Properties:** Like elasticity, plasticity, and ultimate strength.`;
+            }
+            
+            if (lowerPrompt.includes("engineering mechanics") || (lowerPrompt.includes("mechanics") && !lowerPrompt.includes("fluid"))) {
+                 return `**Engineering Mechanics** is foundational to all of mechanical engineering. It's broken into two main parts:
+* **Statics:** The study of objects at rest (in equilibrium). This is used to analyze forces on stationary structures like bridges or building frames.
+* **Dynamics:** The study of objects in motion. This is essential for designing anything that moves, from a simple linkage to a car engine.`;
+            }
+            
+            if (lowerPrompt.includes("kinematics") || lowerPrompt.includes("dynamics")) {
+                 return `**Kinematics and Dynamics of Machinery** deals with the motion of machines.
+* **Kinematics:** Studies the *geometry* of motion (position, velocity, acceleration) without considering the forces that cause it. Think: designing linkages and gears.
+* **Dynamics:** Studies the *forces* that cause motion. This is crucial for understanding vibrations, balance, and the power required to run a machine.`;
+            }
+            
+            if (lowerPrompt.includes("automotive")) {
+                return `**Automotive Engineering** is a broad field applying principles from all over mechanical engineering to vehicles. Key areas include:
+* **Internal Combustion Engines (ICEs):** Designing and optimizing Otto (gasoline) and Diesel cycles.
+* **Vehicle Dynamics:** How a vehicle handles, steers, and brakes.
+* **Powertrain:** The components that deliver power to the wheels (engine, transmission, axles).
+* **Electric & Hybrid Vehicles (EVs/HEVs):** A growing field involving battery technology, electric motors, and power electronics.`;
+            }
+
+            // --- Specialty Topics ---
+            if (lowerPrompt.includes("additive manufacturing") || lowerPrompt.includes("3d printing")) {
+                return `**Additive Manufacturing (3D Printing)** is one of my special topics! It's a process of creating objects layer-by-layer from a digital file. This is revolutionary for:
+* **Rapid Prototyping:** Quickly making a physical model of a design.
+* **Complex Geometries:** Creating intricate parts (like internal cooling channels) that are impossible to make with traditional machining.
+* **Customization:** Easily producing custom parts, like medical implants.
+* **On-Demand Parts:** Printing spare parts when and where they are needed, reducing inventory.`;
+            }
+
+            if (lowerPrompt.includes("ai") || lowerPrompt.includes("robotics") || lowerPrompt.includes("autonomous")) {
+                return `**AI and Robotics in Mechanical Industries** is my other specialty! This integration is transforming the field:
+* **Autonomous Robots:** Robots in smart factories can navigate, pick and place items, and perform complex assembly without direct human control.
+* **Predictive Maintenance:** AI models analyze data from sensors on machinery to predict when a part might fail. This allows for maintenance *before* a breakdown occurs, saving time and money.
+* **Digital Twins:** A virtual replica of a physical system (like a factory or a wind turbine). AI is used to simulate performance, test changes, and optimize operations in the digital twin before applying them to the real world.`;
+            }
+
+            // --- General Greetings ---
+            if (lowerPrompt.includes("hello") || lowerPrompt.includes("hi") || lowerPrompt.includes("hey")) {
+                return "Hello! What mechanical engineering topic can I tell you about?";
+            }
+            
+            if (lowerPrompt.includes("how are you")) {
+                return "I'm a set of JavaScript functions, so I'm running perfectly! What can I help you with?";
+            }
+            
+            if (lowerPrompt.includes("thank you") || lowerPrompt.includes("thanks")) {
+                return "You're welcome! Let me know if you have more questions.";
+            }
+
+            // --- Default Fallback Response ---
+            return "I'm sorry, I don't have pre-written information on that specific topic. Try asking about one of my core areas, like **Thermodynamics**, **Fluid Mechanics**, **Strength of Materials**, **Additive Manufacturing**, or **AI in robotics**.";
+        }
+
+    </script>
+</body>
+</html>
